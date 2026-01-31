@@ -14,12 +14,13 @@ knitr::opts_chunk$set(message = FALSE, results="hide", warning=FALSE)
 
 ```{r}
 BASE_DIR = getwd()
-library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 library(glmnet)
 library(brms)
 library(emmeans)
-# library(tidybayes)
-# lme4
+
 
 source("scripts/data_generation/2_fixed.R")
 source("scripts/data_analysis/init_models.R")

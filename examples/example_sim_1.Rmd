@@ -25,12 +25,13 @@ $\sigma_k^2 \in [0, 0.5^2]$.
 
 ```{r}
 BASE_DIR = getwd()
-library(tidyverse)
+library(dplyr)
+library(tidyr)
 library(glmnet)
 library(brms)
+library(ggplot2)
 
 
-# Import functions; # R packages imported in script
 source("scripts/data_generation/1_full_EX.R")
 source("scripts/data_analysis/init_models.R")
 source("scripts/data_analysis/fit_adaptive_lasso.R")
@@ -110,13 +111,12 @@ k_ = 1  # collect results only for substudy 1
 
 
 list_results_alasso <- c()
-list_ccc <- c()
 for (i.sd in seq_len(length(SDS_LIST))) {
   for (i.sim in c(1:NSIM)){
   
+    # prepare data
     index.results.isim <- (i.sim-1)*K + c(1:K)
     mean.theta.per.substudy <- theta.observed.mat[[i.sd]][index.results.isim]
-    list_ccc <- c(list_ccc, mean.theta.per.substudy[1])
     mat.theta.diff <- abs(outer(mean.theta.per.substudy, mean.theta.per.substudy, "-"))
     
     
@@ -155,7 +155,6 @@ list_results_alasso
 ```{r}
 k_=1
 
-# priors
 prior_=c(prior(normal(0, 10), class=Intercept), prior(normal(0, 1), class=sd))
 m.brms.empty <- init.bha(prior_)
 
@@ -166,6 +165,7 @@ for (i.sd in seq_len(length(SDS_LIST))) {
   for (i.sim in c(1:NSIM)){
   
 
+    # prepare ddata
     index.results.isim <- (i.sim-1)*K + c(1:K)
     mean.theta.per.substudy <- theta.observed.mat[[i.sd]][index.results.isim]
 
@@ -176,16 +176,10 @@ for (i.sd in seq_len(length(SDS_LIST))) {
       substudy = paste0("substudy_", c(1:K))
     )
 
-    m.brms.empty.copy <- m.brms.empty
-    fit.bha <- update(m.brms.empty.copy,
-                     newdata = df_ij,
-                     prior = prior_,
-                     iter = 2000,
-                     recompile=FALSE,
-                     verbose=FALSE,
-                     refresh=0
-  )
-    
+    # fit
+    fit.bha <-fit.BHA.brms(df_=df_ij, m.brms.empty=m.brms.empty, priors=prior_)
+                 
+    # outcomes
     indiv.res.df <- as.data.frame(coef(fit.bha)$substudy)
     mean.bha=indiv.res.df[k_,1]
     list_results_bha <- c(list_results_bha, mean.bha)
@@ -201,6 +195,7 @@ list_results_bha
 
 
 ```{r}
+k_=1
 sd1=1
 pMix = 0.5
 rstan_model = init.exnex()
@@ -221,20 +216,15 @@ for (i.sd in seq_len(length(SDS_LIST))) {
       x.ses = SDS_LIST[i.sd],
       substudy = paste0("substudy_", c(1:K))
     )
-
-    data.nex_exnex <- create.stan.data.2step(
-        Y=df_ij$x.means, 
-        se=df_ij$x.ses,
-        pMix=pMix,
-        sd_V_scale=sd1)
-  
-    # fit
-    fit.exnex <- func.run.rstan(
-      model_=rstan_model,
-      data_=data.nex_exnex,
-      chains=4, warmup=2000, iter=4000
-    )
     
+    # fit
+    fit.exnex <- fit.EXNEX.stan(
+      df.stratified=df_ij,
+      rstan_model=rstan_model,
+      pMix=pMix,
+      sd_V_scale=sd1)
+
+
     # read result
     stan.df_ <- as.data.frame(as_draws_matrix(fit.exnex))
     a <- unlist(stan.df_[[paste0("mu[",k_,"]")]])
@@ -246,6 +236,7 @@ for (i.sd in seq_len(length(SDS_LIST))) {
 unlist(theta.observed.mat)[seq(1, K*NSIM*length(SDS_LIST), K)]
 list_results_exnex
 ```
+
 
 ## plot
 
