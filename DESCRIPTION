@@ -1,0 +1,17 @@
+Package: basket_trial_crossover_design
+Title: Borrowing methods in basket trials using a crossover design for substudies
+Version: 1.0
+Authors@R: 
+    Elena Garcia <...> []
+Description: Description.
+License: GPL (>= 3)
+Encoding: UTF-8
+Imports: 
+    brms,
+    dplyr,
+    emmeans,
+    glmnet,
+    lme4,
+    rstan,
+    tidybayes,
+    ggplot2
