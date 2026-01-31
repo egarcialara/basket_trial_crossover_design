@@ -18,7 +18,7 @@ init.indep.crossover <- function(priors.indep){
 }
 
 # parallel
-init.indep.parallel <- function(dataset_, priors.indep){
+init.indep.parallel <- function(priors.indep){
   
   dataset_ <- generate.subtrial.ABBA(0.) %>% filter(Period==0)
   
@@ -27,7 +27,7 @@ init.indep.parallel <- function(dataset_, priors.indep){
   m.brms.indep.empty <- brms::brm(
     Y ~ 1 + Visit_Int + (1|subj_id),
     data = df_2,
-    # prior = priors.nex,
+    prior = priors.indep,
     chains = 0
   )
   
