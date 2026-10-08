@@ -1,0 +1,16 @@
+
+simulation_code/
+outcomes/
+
+# Results/*
+# OLD_*
+# ARCHIVE/*
+# data_analysis_SURF_main/*
+
+*.Rproj.user*
+*.Rproj
+*.Rbuildignore
+*.Rhistory
+*.RData
+*.RDS
+*old_*

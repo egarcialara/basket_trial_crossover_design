@@ -2,7 +2,6 @@
 # -- FIT --
 # -----------------------------------------------------------------------------
 fit.adaptive.lasso.step1 <- function(df_, ...){
-  
   # First step
   
   ## Run lmer for each substudy; collect results
@@ -60,12 +59,12 @@ fit.adaptive.lasso.step2 <- function(
   # ----- etas: substudy indicators -----
   # Add the beta (here: etas) coefficients, indicators of substudy
   # these coefficients are added only when Intervenion==B (see Kanapka 2023)
-  X.alphas.lasso <- data.frame(model.matrix(~ 0 + df_aggr_$substudy_id, data=df_aggr_))
+  X.alphas.lasso <- data.frame(model.matrix(~ 0 + df_aggr_$substudy, data=df_aggr_))
   X.etas.lasso <- X.alphas.lasso[,-k] #* (as.numeric(factor(df_$Intervention))-1)
   
   
   # ----- Make X all together -----
-  df_X <- as.data.frame(cbind(df_aggr_$means, X.etas.lasso))
+  df_X <- as.data.frame(cbind(df_aggr_$x.means, X.etas.lasso))
   colnames(df_X) <- c("means", paste0("eta_", names(theta.diff)[-k]))
   
   # ----- Parameter estimation -----
@@ -110,24 +109,6 @@ fit.adaptive.lasso.step2 <- function(
   
 }
 
-
-# -----------------------------------------------------------------------------
-# -- FIT 2 LIST (substudies) --
-# -----------------------------------------------------------------------------
-# Reads results, puts them in a list to save space :)
-fit2list.adaptive.lasso <- function(fit_, i=i){
-  list_k=list()
-  
-  # Values
-  list_k[["mean"]] <- unlist(fit_$a0[[1]])
-  list_k[["se"]] <- NA
-  list_k[["lb_95"]] <- NA
-  list_k[["ub_95"]] <- NA
-  list_k[["prob_>0"]] = NA
-  list_k[["n_sim"]] = i
-
-  return(list_k)
-}
 
 
 
