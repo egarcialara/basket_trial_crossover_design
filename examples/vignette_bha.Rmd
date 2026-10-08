@@ -1,0 +1,53 @@
+# Background
+laddy ladda
+some references
+
+
+
+
+## BHA Model
+
+beautiful picture
+
+
+## Software requirements
+`brms`
+
+which in turn, requires Rtools, rstan and so on (?).
+
+help here and here
+
+
+# A first example
+
+load packages
+[code]
+
+
+load data
+[ example data ]
+[ plot how it looks ]
+
+
+fitting models
+description
+code
+
+summary of fit
+- what it means
+
+
+mcmc diagnostics
+- basics
+- plot traceplots
+
+
+summarising results
+- table summary
+- the cute plots in exnexstan
+--> for theta
+--> for pmix in exnex
+
+
+
+

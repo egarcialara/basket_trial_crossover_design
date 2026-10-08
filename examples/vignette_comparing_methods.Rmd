@@ -1,0 +1,13 @@
+# description
+lalala we ran some models
+
+please see the other vignettes for details
+
+
+
+model fitting
+[code for quickly comparing the three models]
+
+
+plotting
+[draws for 1 iteration]
